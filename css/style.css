@@ -142,11 +142,11 @@ kbd { font-family: inherit; font-size: .72em; font-weight: 600; padding: .05rem 
 
 /* ---------- categorias ---------- */
 .cats { display: grid; gap: .15rem; }
-.cat { width: 100%; display: grid; grid-template-columns: 22px 1fr auto 3rem; grid-template-areas: "ico nome valor pct" "ico barra barra barra"; gap: .1rem .6rem; align-items: center; text-align: left; background: none; border: 0; border-radius: 10px; padding: .5rem .55rem; cursor: pointer; }
+.cat { width: 100%; display: grid; grid-template-columns: 22px minmax(0, 1fr) auto 3rem; grid-template-areas: "ico nome valor pct" "ico barra barra barra"; gap: .1rem .6rem; align-items: center; text-align: left; background: none; border: 0; border-radius: 10px; padding: .5rem .55rem; cursor: pointer; }
 .cat:hover { background: var(--superficie-2); }
 .cat[aria-pressed="true"] { background: var(--cobre-suave); }
 .cat .ico { grid-area: ico; color: var(--texto-2); width: 19px; height: 19px; }
-.cat__nome { grid-area: nome; font-weight: 550; }
+.cat__nome { grid-area: nome; font-weight: 550; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cat__valor { grid-area: valor; font-weight: 600; font-variant-numeric: tabular-nums; }
 .cat__pct { grid-area: pct; text-align: right; color: var(--texto-2); font-size: .85rem; font-variant-numeric: tabular-nums; }
 .cat__barra { grid-area: barra; height: 6px; border-radius: 99px; background: var(--superficie-2); overflow: hidden; }
@@ -238,7 +238,7 @@ kbd { font-family: inherit; font-size: .72em; font-weight: 600; padding: .05rem 
 
 /* ---------- responsivo ---------- */
 @media (max-width: 1080px) {
-  .grade { grid-template-columns: 1fr; }
+  .grade { grid-template-columns: minmax(0, 1fr); }
   .bloco--lanc { grid-row: auto; }
 }
 @media (max-width: 720px) {
@@ -247,7 +247,9 @@ kbd { font-family: inherit; font-size: .72em; font-weight: 600; padding: .05rem 
   .mes__nome { min-width: 0; flex: 1; }
   .barra__acoes { margin-left: auto; }
   .btn--cobre kbd { display: none; }
-  .resumo { grid-template-columns: 1fr 1fr; }
+  .resumo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .resumo__item { padding: 1rem; min-width: 0; }
+  .resumo__valor { font-size: clamp(1.15rem, 5.6vw, 1.55rem); }
   .resumo__item--saldo { grid-column: 1 / -1; }
   /* [saldo saldo] / [entrou saiu] / [média média] */
   .resumo__item + .resumo__item { border-left: 0; border-top: 1px solid var(--borda); }
