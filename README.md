@@ -1,5 +1,7 @@
 # Trocado · personal finance tracker
 
+[![CI](https://github.com/GuilhermeBSthyrmer/trocado-financas/actions/workflows/ci.yml/badge.svg)](https://github.com/GuilhermeBSthyrmer/trocado-financas/actions/workflows/ci.yml) [![CodeQL](https://github.com/GuilhermeBSthyrmer/trocado-financas/actions/workflows/codeql.yml/badge.svg)](https://github.com/GuilhermeBSthyrmer/trocado-financas/actions/workflows/codeql.yml)
+
 A single-page expense tracker: log income and expenses in seconds, see where the money went, keep each category inside its budget. In Portuguese. All data stays in the browser.
 
 **Live:** https://guilhermebsthyrmer.github.io/trocado-financas/
@@ -24,10 +26,22 @@ A single-page expense tracker: log income and expenses in seconds, see where the
 - Charts are SVG built with `createElementNS` and colored only through CSS classes, so they follow the theme without redrawing.
 - Strict Content Security Policy with `connect-src 'none'`: the app cannot send data anywhere.
 
+## Tests
+
+End-to-end tests with [Playwright](https://playwright.dev/), each scenario run on a desktop and a mobile viewport (Chromium). 9 scenarios: add, undo and persist across reloads, invalid amounts, cent-exact sums, the edit dialog, budget overrun, month navigation, CSV export with quoted fields, and theme persistence.
+
+Every push runs the suite on GitHub Actions, together with Lighthouse (accessibility and best practices must score 90 or more) and CodeQL security analysis. Dependabot keeps the dependencies up to date.
+
+```bash
+npm install
+npx playwright install chromium
+npm test
+```
+
 ## Run locally
 
 ```bash
-npx serve .
+npm start   # http://localhost:4180
 ```
 
 ## Structure
