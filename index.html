@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'none'; base-uri 'self'; form-action 'none'">
+  <title>Trocado</title>
+  <meta name="description" content="Controle de gastos pessoal: lançamentos, orçamento por categoria e gráficos do mês. Tudo fica no seu navegador.">
+  <meta name="theme-color" content="#F4F4F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#141413" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400..800&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/tema.js"></script>
+</head>
+<body>
+<!--
+THESIS: um extrato que se lê como caderno de contas: o mês inteiro numa tela, o número que importa primeiro; recusa o dashboard de cards com anel de progresso.
+OWN-WORLD: neutros quentes, cobre de moeda como única cor de marca, verde só para entrada e vermelho só para estouro, números tabulares, réguas finas.
+STORY: a pessoa abre no fim do dia, lança o que gastou em segundos, vê para onde foi o dinheiro e se algum orçamento estourou.
+FIRST VIEWPORT: barra com o mês e o botão de lançar; linha do resumo; saldo do mês desenhado dia a dia ao lado de para onde foi o dinheiro.
+FORM: livro-caixa pessoal.
+-->
+<a class="skip" href="#lancamentos">Pular para os lançamentos</a>
+
+<header class="barra">
+  <div class="barra__in">
+    <a class="marca" href="./" aria-label="Trocado, início">
+      <svg class="marca__moedas" viewBox="0 0 32 32" aria-hidden="true"><circle class="m1" cx="13" cy="16" r="10"/><circle class="m2" cx="13" cy="16" r="6.5"/><circle class="m3" cx="21" cy="16" r="10"/></svg>
+      Trocado
+    </a>
+    <div class="mes" role="group" aria-label="Mês">
+      <button type="button" class="icone-btn" data-mes="-1" aria-label="Mês anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <h1 class="mes__nome" data-mes-nome aria-live="polite">Novembro de 2026</h1>
+      <button type="button" class="icone-btn" data-mes="1" aria-label="Próximo mês"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button type="button" class="hoje" data-hoje hidden>Hoje</button>
+    </div>
+    <div class="barra__acoes">
+      <button type="button" class="btn btn--cobre" data-novo><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>Lançar<kbd>N</kbd></button>
+      <div class="menu-mais">
+        <button type="button" class="icone-btn" data-menu aria-haspopup="true" aria-expanded="false" aria-controls="menu-opcoes" aria-label="Mais opções">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="19" cy="12" r="2" fill="currentColor"/></svg>
+        </button>
+        <div class="menu-mais__lista" id="menu-opcoes" role="menu" hidden>
+          <button type="button" role="menuitem" data-acao="exportar">Exportar CSV do mês</button>
+          <button type="button" role="menuitem" data-acao="exportar-tudo">Exportar tudo em CSV</button>
+          <button type="button" role="menuitem" data-acao="importar">Importar CSV</button>
+          <button type="button" role="menuitem" data-acao="tema">Alternar tema claro e escuro</button>
+          <hr>
+          <button type="button" role="menuitem" data-acao="exemplo">Restaurar dados de exemplo</button>
+          <button type="button" role="menuitem" data-acao="zerar" class="perigo">Apagar todos os lançamentos</button>
+        </div>
+        <input type="file" accept=".csv,text/csv" data-arquivo hidden>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="painel">
+  <p class="faixa-exemplo" data-faixa-exemplo hidden>
+    Você está vendo dados de exemplo.
+    <button type="button" data-acao="zerar-exemplo">Começar do zero</button>
+  </p>
+
+  <!-- RESUMO -->
+  <section class="resumo" aria-label="Resumo do mês">
+    <div class="resumo__item resumo__item--saldo">
+      <p class="resumo__rot">Sobrou no mês</p>
+      <p class="resumo__valor" data-r="saldo">R$ 0,00</p>
+      <p class="resumo__nota" data-r="saldo-nota"></p>
+    </div>
+    <div class="resumo__item">
+      <p class="resumo__rot">Entrou</p>
+      <p class="resumo__valor resumo__valor--entrada" data-r="entradas">R$ 0,00</p>
+      <p class="resumo__nota" data-r="entradas-nota"></p>
+    </div>
+    <div class="resumo__item">
+      <p class="resumo__rot">Saiu</p>
+      <p class="resumo__valor" data-r="saidas">R$ 0,00</p>
+      <p class="resumo__nota" data-r="saidas-nota"></p>
+    </div>
+    <div class="resumo__item">
+      <p class="resumo__rot">Gasto médio por dia</p>
+      <p class="resumo__valor" data-r="media">R$ 0,00</p>
+      <p class="resumo__nota" data-r="media-nota"></p>
+    </div>
+  </section>
+
+  <div class="grade">
+    <!-- SALDO NO MÊS -->
+    <section class="bloco bloco--linha" aria-labelledby="t-linha">
+      <div class="bloco__cab">
+        <h2 id="t-linha">Saldo ao longo do mês</h2>
+        <p class="bloco__sub" data-linha-sub></p>
+      </div>
+      <div class="grafico" data-grafico-linha></div>
+    </section>
+
+    <!-- CATEGORIAS -->
+    <section class="bloco bloco--cats" aria-labelledby="t-cats">
+      <div class="bloco__cab">
+        <h2 id="t-cats">Para onde foi</h2>
+        <p class="bloco__sub">Saídas por categoria. Toque para filtrar.</p>
+      </div>
+      <ol class="cats" data-cats></ol>
+    </section>
+
+    <!-- LANÇAMENTOS -->
+    <section class="bloco bloco--lanc" id="lancamentos" aria-labelledby="t-lanc">
+      <div class="bloco__cab">
+        <h2 id="t-lanc">Lançamentos</h2>
+      </div>
+
+      <form class="rapido" data-rapido novalidate>
+        <div class="tipo" role="radiogroup" aria-label="Tipo">
+          <button type="button" role="radio" aria-checked="true" data-tipo="saida">Saída</button>
+          <button type="button" role="radio" aria-checked="false" data-tipo="entrada">Entrada</button>
+        </div>
+        <label class="sr" for="r-desc">Descrição</label>
+        <input id="r-desc" class="rapido__desc" placeholder="O que foi? Ex.: mercado" autocomplete="off" maxlength="60" list="sugestoes">
+        <datalist id="sugestoes"></datalist>
+        <label class="sr" for="r-valor">Valor</label>
+        <div class="rapido__valor"><span aria-hidden="true">R$</span><input id="r-valor" inputmode="decimal" placeholder="0,00" autocomplete="off"></div>
+        <label class="sr" for="r-cat">Categoria</label>
+        <select id="r-cat" data-cat-select></select>
+        <label class="sr" for="r-data">Data</label>
+        <input id="r-data" type="date">
+        <button type="submit" class="btn btn--cobre">Adicionar</button>
+        <p class="rapido__erro" data-rapido-erro role="alert"></p>
+      </form>
+
+      <div class="filtros">
+        <div class="seg" role="radiogroup" aria-label="Mostrar">
+          <button type="button" role="radio" aria-checked="true" data-filtro-tipo="">Tudo</button>
+          <button type="button" role="radio" aria-checked="false" data-filtro-tipo="saida">Saídas</button>
+          <button type="button" role="radio" aria-checked="false" data-filtro-tipo="entrada">Entradas</button>
+        </div>
+        <label class="sr" for="f-busca">Buscar lançamento</label>
+        <input id="f-busca" class="filtros__busca" type="search" placeholder="Buscar  /" autocomplete="off">
+        <button type="button" class="chip-cat" data-filtro-cat-limpar hidden></button>
+      </div>
+
+      <div class="lista" data-lista aria-live="polite"></div>
+    </section>
+
+    <!-- ORÇAMENTOS -->
+    <section class="bloco bloco--orc" aria-labelledby="t-orc">
+      <div class="bloco__cab">
+        <h2 id="t-orc">Orçamento do mês</h2>
+        <p class="bloco__sub" data-orc-sub></p>
+      </div>
+      <ul class="orcs" data-orcs></ul>
+    </section>
+
+    <!-- 6 MESES -->
+    <section class="bloco bloco--meses" aria-labelledby="t-meses">
+      <div class="bloco__cab">
+        <h2 id="t-meses">Últimos seis meses</h2>
+        <p class="bloco__sub"><span class="leg leg--entrada"></span>Entrou <span class="leg leg--saida"></span>Saiu</p>
+      </div>
+      <div class="grafico" data-grafico-meses></div>
+    </section>
+  </div>
+</main>
+
+<footer class="rodape">
+  <p>Trocado é um projeto de portfólio. Os dados ficam só no armazenamento deste navegador; nada é enviado para servidor nenhum.</p>
+  <p class="atalhos"><kbd>N</kbd> novo lançamento · <kbd>/</kbd> buscar · <kbd>Alt</kbd> + <kbd>←</kbd> <kbd>→</kbd> trocar de mês</p>
+</footer>
+
+<!-- Editar lançamento -->
+<dialog class="dialogo" data-editar aria-labelledby="ed-titulo">
+  <form method="dialog" class="dialogo__form" data-form-editar novalidate>
+    <h2 id="ed-titulo">Editar lançamento</h2>
+    <div class="tipo" role="radiogroup" aria-label="Tipo">
+      <button type="button" role="radio" aria-checked="true" data-tipo="saida">Saída</button>
+      <button type="button" role="radio" aria-checked="false" data-tipo="entrada">Entrada</button>
+    </div>
+    <label>Descrição <input data-ed="desc" maxlength="60" required></label>
+    <label>Valor <input data-ed="valor" inputmode="decimal" required></label>
+    <label>Categoria <select data-ed="cat"></select></label>
+    <label>Data <input data-ed="data" type="date" required></label>
+    <p class="rapido__erro" data-ed-erro role="alert"></p>
+    <div class="dialogo__acoes">
+      <button type="button" class="btn btn--perigo" data-ed-apagar>Apagar</button>
+      <span></span>
+      <button type="button" class="btn btn--linha" data-ed-cancelar>Cancelar</button>
+      <button type="submit" class="btn btn--cobre" value="salvar">Salvar</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Confirmar -->
+<dialog class="dialogo dialogo--confirmar" data-confirmar aria-labelledby="cf-titulo">
+  <form method="dialog" class="dialogo__form">
+    <h2 id="cf-titulo" data-cf-titulo></h2>
+    <p data-cf-texto></p>
+    <div class="dialogo__acoes">
+      <span></span>
+      <button type="submit" class="btn btn--linha" value="nao">Cancelar</button>
+      <button type="submit" class="btn btn--perigo" value="sim" data-cf-sim></button>
+    </div>
+  </form>
+</dialog>
+
+<div class="aviso" role="status" aria-live="polite" data-aviso hidden>
+  <span data-aviso-texto></span>
+  <button type="button" data-aviso-desfazer hidden>Desfazer</button>
+</div>
+
+<script src="js/dados.js"></script>
+<script src="js/graficos.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
