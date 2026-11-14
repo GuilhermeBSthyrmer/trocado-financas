@@ -2,7 +2,7 @@
 
 A single-page expense tracker: log income and expenses in seconds, see where the money went, keep each category inside its budget. In Portuguese. All data stays in the browser.
 
-**Live:** `https://cururupernatorta.github.io/trocado-financas/` (after GitHub Pages is enabled)
+**Live:** https://guilhermebsthyrmer.github.io/trocado-financas/
 
 ## Features
 
